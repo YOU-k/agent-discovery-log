@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Discovery · 日报 2026-12-15</title>
+<style>
+/* 与 radar 站（/data/yy_data/radar/docs）同一套设计系统，逐项对齐：
+   GitHub Primer 风 —— #f6f8fa 底、白卡 + #d0d7de 边、12px 圆角、轻微投影、
+   sticky 顶栏 + 胶囊 tab、移动优先 720px、仅浅色。
+   蓝 #1f6feb = 数据序列，绿 #1a7f37 = 「自动关注」，不混用。 */
+:root {
+  color-scheme: light;
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --line: #d0d7de;
+  --line-soft: #eaeef2;
+  --ink: #1f2328;
+  --ink-2: #57606a;
+  --ink-3: #8c959f;
+  --series: #1f6feb;
+  --series-soft: #ddf4ff;
+  --hot: #1a7f37;
+  --hot-soft: #dafbe1;
+  --pos: #1a7f37;
+  --purple: #8250df;
+  --link: #0969da;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.7 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 0 12px 80px; }
+a { color: var(--link); text-decoration: none; }
+a:active { opacity: .7; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* sticky 顶栏 + 胶囊 tab（与 radar 一致） */
+.top { position: sticky; top: 0; z-index: 9; background: rgba(246,248,250,.94);
+       backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+       padding: 12px 0 10px; margin-bottom: 16px; }
+.top-inner { max-width: 720px; margin: 0 auto; padding: 0 12px; }
+.top h1 { font-size: 17px; margin: 0 0 2px; }
+.meta { color: var(--ink-2); font-size: 12px; margin: 0 0 10px;
+        font-variant-numeric: tabular-nums; }
+.meta .fresh { color: var(--ink); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+.nav a { flex: 1 1 auto; min-width: 96px; text-align: center; padding: 7px 10px;
+         border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+         color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.nav a:hover { border-color: var(--ink-3); text-decoration: none; }
+.nav a.cur { background: var(--series); border-color: var(--series); color: #fff; }
+
+/* 模块分节 = 白卡 */
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+          padding: 4px 16px 16px; margin: 0 0 10px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+section > h2 { font-size: 15px; color: var(--hot); margin: 12px 0 2px; }
+section > .sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+         gap: 10px; margin: 0 0 10px; }
+a.card { display: block; background: var(--surface); border: 1px solid var(--line);
+         border-radius: 12px; padding: 11px 13px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+a.card:hover { border-color: var(--ink-3); text-decoration: none; }
+.card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.card .d { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+.card .preview { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.card .preview b { color: var(--ink); }
+.card .go { color: var(--link); font-size: 13px; margin-top: 8px; display: block; }
+
+/* Stat tiles —— 单个数字不该画成图 */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px;
+         background: var(--line); border: 1px solid var(--line); border-radius: 12px;
+         overflow: hidden; margin: 0 0 12px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+.tile { background: var(--surface); padding: 12px 14px; }
+.tile .k { color: var(--ink-2); font-size: 12px; }
+.tile .v { font-size: 24px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+
+/* 条形图 */
+.bar-row { display: grid; grid-template-columns: minmax(150px, 280px) 1fr 96px; gap: 14px;
+           align-items: center; padding: 5px 4px; border-radius: 6px; }
+.bar-row:hover { background: var(--line-soft); }
+.bar-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px;
+               color: var(--ink); }
+.bar-track { background: var(--line-soft); border-radius: 4px; height: 8px; }
+.bar { background: var(--series); height: 8px; border-radius: 0 4px 4px 0; min-width: 2px; display: block; }
+.bar.hot { background: var(--hot); }
+.delta { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+
+/* 每日发现：列图 */
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 116px; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+       align-items: stretch; min-width: 0; border-radius: 3px 3px 0 0; }
+.col:hover { background: var(--line-soft); }
+.col .v { background: var(--series); width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; }
+.axis { display: flex; justify-content: space-between; color: var(--ink-3);
+        font-size: 11px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.day { border-top: 1px solid var(--line-soft); padding: 10px 2px; }
+.day .dt { color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.day .repos { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.day .repos a { color: var(--ink-2); margin-right: 4px; }
+
+/* 表格（radar 式全边框、表头灰底） */
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left;
+         vertical-align: middle; }
+thead th { background: var(--bg); color: var(--ink-2); font-weight: 600; white-space: nowrap;
+           font-size: 12px; position: sticky; top: 0; }
+tbody tr.r:hover { background: var(--line-soft); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.pos { color: var(--pos); }
+.spark { display: block; }
+.pill { display: inline-block; border-radius: 6px; background: var(--line-soft);
+        padding: 1px 7px; font-size: 12px; font-weight: 700; color: var(--ink-2);
+        white-space: nowrap; }
+.pill.f { background: var(--series-soft); color: var(--link); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+       background: var(--hot); margin-right: 7px; vertical-align: 1px; }
+.one { color: var(--ink-2); font-size: 13px; }
+
+/* 可展开行：默认只留摘要列，详情收进点击展开的下一行 */
+tr.r { cursor: pointer; }
+tr.r:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+.car { display: inline-block; color: var(--ink-3); font-size: 11px;
+       transition: transform .15s ease; }
+tr.r.open .car { transform: rotate(90deg); color: var(--ink-2); }
+tr.detail > td { background: var(--bg); padding: 12px 14px; cursor: default; }
+.dl { display: grid; grid-template-columns: 88px 1fr; gap: 5px 18px; margin: 0; }
+.dl dt { color: var(--ink-3); font-size: 12.5px; }
+.dl dd { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.toggle-all { float: right; border: 1px solid var(--line); background: var(--surface);
+              color: var(--ink-2); border-radius: 20px; padding: 2px 12px;
+              font-size: 12px; cursor: pointer; font-family: inherit; }
+.toggle-all:hover { border-color: var(--ink-3); }
+
+table { table-layout: fixed; }
+th:nth-child(1), td:nth-child(1) { width: 32%; }
+th:nth-child(2), td:nth-child(2) { width: 96px; }
+th:nth-child(3), td:nth-child(3) { width: 104px; }
+th:nth-child(4), td:nth-child(4) { width: 84px; }
+th:nth-child(5), td:nth-child(5) { width: 88px; }
+th:nth-child(6), td:nth-child(6) { width: 128px; }
+th:nth-child(7), td:nth-child(7) { width: 30px; }
+td:nth-child(1) { overflow-wrap: anywhere; }
+.legend { display: flex; gap: 18px; align-items: center; color: var(--ink-3);
+          font-size: 12px; margin-top: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+            margin-right: 6px; vertical-align: -1px; }
+
+/* 日报正文（reports/*.html） */
+.report h1 { font-size: 20px; margin: 8px 0 8px; }
+.report h2 { font-size: 15px; color: var(--hot); margin: 18px 0 6px; }
+.report p { color: #4b5563; font-size: 14.5px; margin: 6px 0; }
+.report ul { margin: 6px 0 14px; padding-left: 22px; }
+.report li { margin: 3px 0; color: #4b5563; font-size: 14.5px; }
+.report table { table-layout: auto; font-size: 12.5px; display: block; overflow-x: auto; }
+.report code { background: var(--line-soft); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+.back { display: inline-block; margin: 6px 0 10px; font-size: 13px; }
+
+/* 每页顶部的一句话导读 */
+.lede { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 11px 13px; margin: 0 0 12px; color: #4b5563; font-size: 14px;
+        box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+.lede b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-inner">
+  <h1>Agent Discovery</h1>
+  <p class="meta"><span class="fresh">数据更新于 2026-12-15 15:39 UTC</span> · 每晚 22:00 UTC 自动更新</p>
+  <nav class="nav">
+  <a href="index.html">主页</a>
+  <a href="velocity.html">日均涨速</a>
+  <a href="movers.html">累计涨幅</a>
+  <a href="daily.html">每日新发现</a>
+  <a href="repos.html">全部追踪</a>
+  </nav>
+</div></div>
+<main>
+
+<section><a class="back" href="../daily.html">← 每日新发现</a>
+<div class="report"><h1>Agent Discovery · 2026-12-15</h1>
+<p>Found <strong>13 new repos</strong> across 15 queries + HN + trending.</p>
+<p>Sorted by fit-to-my-stack, then relevance score.</p>
+<h2>[score 8/10] [fit 9/10] everynight31/nature-scivis-studio  ·  ★54</h2>
+<ul>
+<li><strong>类型</strong>: Claude Code skill</li>
+<li>Publication-grade scientific visualization Agent Skill anchored in Nature / Science typography, colorblind-safe palettes, visual self-QA loop, and a 225-figure reference gallery.</li>
+<li><strong>是什么</strong>: 帮你画符合顶刊规范的科研论文配图的技能</li>
+<li><strong>能做什么</strong>: 生成可直接投稿的图表，自动检查排版和色盲友好性</li>
+<li><strong>大家怎么用</strong>: 在AI助手里调用，输入数据或代码，自动排版并输出多格式文件</li>
+<li><strong>举个例子</strong>: 给它单细胞UMAP图代码，它自动调为89mm宽、字号合规并导出PDF。</li>
+<li><strong>和已有项目比</strong>: 专为生命科学论文排版设计，比通用绘图技能更懂期刊规范。</li>
+<li><strong>重复情况</strong>: 和 archify 部分重叠，但它专攻科研论文配图规范</li>
+<li><strong>装不装</strong>: 装：直接对口论文画图和排版</li>
+<li>Updated: 2026-12-15</li>
+<li>Source: <code>github</code> · Query hit: <code>scientific agent skills created:&gt;2026-10-16</code></li>
+<li><a href="https://github.com/everynight31/nature-scivis-studio">https://github.com/everynight31/nature-scivis-studio</a></li>
+</ul>
+<h2>[score 8/10] [fit 4/10] Getorquesta/orquesta-mesh  ·  ★2</h2>
+<ul>
+<li><strong>类型</strong>: 多智能体框架</li>
+<li>Mesh as code for coding agents: who may ask whom, and the state and git diffs that travel between Claude Code, Codex, Gemini and your own agents.</li>
+<li><strong>是什么</strong>: 管理多个不同AI助手协同写代码的框架</li>
+<li><strong>能做什么</strong>: 让多个AI模型接力或协作完成复杂的算法开发任务</li>
+<li><strong>大家怎么用</strong>: 写配置文件定义谁能跟谁说话，AI间互相发请求和代码差异</li>
+<li><strong>举个例子</strong>: 规定Claude写算法逻辑，Gemini写测试代码，互相传代码差异进行审查。</li>
+<li><strong>和已有项目比</strong>: 填补跨厂商多AI协作空白，但科研代码通常单Agent够用。</li>
+<li><strong>重复情况</strong>: 和 ruvnet/ruflo 部分重叠，它多了跨厂商AI协作</li>
+<li><strong>装不装</strong>: 观望：日常单机跑算法不需要</li>
+<li>Updated: 2026-12-15</li>
+<li>Source: <code>hn</code> · Query hit: <code>hn: Show HN: Orquesta-mesh – mesh as code for Claude Code, Codex</code></li>
+<li>HN: <a href="https://news.ycombinator.com/item?id=50899580">5 points</a></li>
+<li><a href="https://github.com/Getorquesta/orquesta-mesh">https://github.com/Getorquesta/orquesta-mesh</a></li>
+</ul>
+<h2>[score 6/10] [fit 3/10] f/family-migration-story  ·  ★341</h2>
+<ul>
+<li><strong>类型</strong>: Claude Code skill</li>
+<li>Soy ağacından kaynaklı aile tarihi raporu ve Türkçe seslendirmeli göç haritası videosu üreten Claude Code skill&#x27;i</li>
+<li><strong>是什么</strong>: 根据家谱生成家族历史报告和迁移地图视频的技能</li>
+<li><strong>能做什么</strong>: 制作图文并茂的历史考证报告和动画视频</li>
+<li><strong>大家怎么用</strong>: 输入家谱文件，自动查阅多源资料并生成报告和视频</li>
+<li><strong>举个例子</strong>: 输入长辈名字，它查阅历史资料，生成带地图动画的家族迁移故事视频。</li>
+<li><strong>和已有项目比</strong>: 填补多源资料检索+多模态输出闭环空白，但科研场景需自己改。</li>
+<li><strong>重复情况</strong>: 和 graphify 部分重叠，它多了视频生成</li>
+<li><strong>装不装</strong>: 观望：只能做历史报告，科研用不上</li>
+<li>Updated: 2026-12-15</li>
+<li>Source: <code>github</code> · Query hit: <code>claude code skill created:&gt;2026-10-16</code></li>
+<li><a href="https://github.com/f/family-migration-story">https://github.com/f/family-migration-story</a></li>
+</ul>
+<h2>[score 5/10] [fit 2/10] Aayush-683/yap-fc  ·  ★12</h2>
+<ul>
+<li><strong>类型</strong>: 工具 / MCP server</li>
+<li>Claude Code phones you: a real two-way voice call. No API key, 100% local Whisper + Kokoro, free SIP, MCP server. Rust + Tauri.</li>
+<li><strong>是什么</strong>: 让AI助手在遇到问题时给你打语音电话的工具</li>
+<li><strong>能做什么</strong>: 跑长任务或下载大数据出问题时，电话通知你</li>
+<li><strong>大家怎么用</strong>: 本地安装并配置，AI遇到报错时自动拨打你的手机</li>
+<li><strong>举个例子</strong>: 晚上下载数据集断网，AI打电话告诉你并询问怎么处理。</li>
+<li><strong>和已有项目比</strong>: 填补AI强通知机制空白，但科研跑数据一般看日志就行。</li>
+<li><strong>重复情况</strong>: 无重复</li>
+<li><strong>装不装</strong>: 不装：花哨且日常科研用不上</li>
+<li>Updated: 2026-12-15</li>
+<li>Source: <code>hn</code> · Query hit: <code>hn: Show HN: Claude Code that calls you, with local speech and n</code></li>
+<li>HN: <a href="https://news.ycombinator.com/item?id=50888478">7 points</a></li>
+<li><a href="https://github.com/Aayush-683/yap-fc">https://github.com/Aayush-683/yap-fc</a></li>
+</ul>
+<h2>域外雷达（不限领域的新建热门，未分析）</h2>
+<ul>
+<li><a href="https://github.com/walidboulanouar/freefall">walidboulanouar/freefall</a> · ★3436 — The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.</li>
+<li><a href="https://github.com/petergpt/cpp-3d-styles">petergpt/cpp-3d-styles</a> · ★1896 — Explore 630 animation styles and 15 longer films. Find a look, study a shot and adapt the C++ to a new scene.</li>
+<li><a href="https://github.com/warpdotdev/open-factory-spec">warpdotdev/open-factory-spec</a> · ★1383 — Open Factory Spec is an open, declarative specification for building software factories.</li>
+<li><a href="https://github.com/maobao-ai/banana3-25d-parallax">maobao-ai/banana3-25d-parallax</a> · ★1269 — Turn ONE flat image into a 60fps 2.5D parallax reel with Nano Banana 3 native RGBA layers, Original Pixel Grafting (SSIM-verified), 6.3x multiprocess renderer &amp; 5 camera presets.</li>
+<li><a href="https://github.com/51bodila/awesome-chatgpt-trading">51bodila/awesome-chatgpt-trading</a> · ★1105 — Two paths in one repo: learn quant trading from zero, or trade now with a team of AI trading agents (Vibe-Trading, TradingAgents, OpenAI Agents SDK) and GPT-6.3 Astra as the brain. Backtests, a bull vs bear committee, paper and live trading on Alpaca. Works with ChatGPT and Codex.</li>
+</ul>
+<h2>GitHub Trending（日榜/周榜出圈项目，未分析）</h2>
+<ul>
+<li><a href="https://github.com/flectar/mail">flectar/mail</a> · ★4,709 — Built from the ground up for speed. Flectar Mail delivers native performance, instant startup, and about 20 MB of private memory at idle.</li>
+<li><a href="https://github.com/horizon-rust/horizon">horizon-rust/horizon</a> · ★13,640 — Minecraft 26.3 rewritten in Rust.</li>
+<li><a href="https://github.com/openai/plugins">openai/plugins</a> · ★8,962 — OpenAI Plugins</li>
+<li><a href="https://github.com/danieldaeschle/rusty-teams">danieldaeschle/rusty-teams</a> · ★1,590 — A fast, native Microsoft Teams chat client.</li>
+</ul>
+<h2>Trending since first seen</h2>
+<table><thead><tr><th>Repo</th><th>First seen</th><th>Stars then → now</th><th>Δ</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/morluto/rea">morluto/rea</a></td><td>2026-10-21</td><td>354479 → 500232</td><td>+145753</td></tr>
+<tr><td><a href="https://github.com/stablyai/orca">stablyai/orca</a></td><td>2026-10-21</td><td>100683 → 185266</td><td>+84583</td></tr>
+<tr><td><a href="https://github.com/storytold/photocraft">storytold/photocraft</a></td><td>2026-10-05</td><td>733 → 84633</td><td>+83900</td></tr>
+<tr><td><a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a></td><td>2026-10-25</td><td>30115 → 101463</td><td>+71348</td></tr>
+<tr><td><a href="https://github.com/ayghri/i-have-adhd">ayghri/i-have-adhd</a></td><td>2026-07-19</td><td>3084 → 66577</td><td>+63493</td></tr>
+<tr><td><a href="https://github.com/Gathin23/tv-vibehack">Gathin23/tv-vibehack</a></td><td>2026-10-18</td><td>1882 → 64935</td><td>+63053</td></tr>
+<tr><td><a href="https://github.com/Niko1221/Strata">Niko1221/Strata</a></td><td>2026-09-29</td><td>1086 → 64035</td><td>+62949</td></tr>
+<tr><td><a href="https://github.com/Gathin23/cleanyourtv">Gathin23/cleanyourtv</a></td><td>2026-10-20</td><td>5244 → 64935</td><td>+59691</td></tr>
+<tr><td><a href="https://github.com/blader/humanizer">blader/humanizer</a></td><td>2026-07-02</td><td>27141 → 81025</td><td>+53884</td></tr>
+<tr><td><a href="https://github.com/ccch1mneyyy/dsh-Go">ccch1mneyyy/dsh-Go</a></td><td>2026-10-31</td><td>2504 → 56182</td><td>+53678</td></tr>
+</tbody></table></div></section>
+
+</main>
+</body>
+</html>
