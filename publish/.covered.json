@@ -78,5 +78,6 @@
   "JetBrains/thinkrail",
   "NVIDIA/OpenShell",
   "EricJujianZou/rederive",
-  "HiveForensics-AI/knolo-core"
+  "HiveForensics-AI/knolo-core",
+  "wshobson/agents"
 ]
