@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Discovery · 日报 2026-12-27</title>
+<style>
+/* 与 radar 站（/data/yy_data/radar/docs）同一套设计系统，逐项对齐：
+   GitHub Primer 风 —— #f6f8fa 底、白卡 + #d0d7de 边、12px 圆角、轻微投影、
+   sticky 顶栏 + 胶囊 tab、移动优先 720px、仅浅色。
+   蓝 #1f6feb = 数据序列，绿 #1a7f37 = 「自动关注」，不混用。 */
+:root {
+  color-scheme: light;
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --line: #d0d7de;
+  --line-soft: #eaeef2;
+  --ink: #1f2328;
+  --ink-2: #57606a;
+  --ink-3: #8c959f;
+  --series: #1f6feb;
+  --series-soft: #ddf4ff;
+  --hot: #1a7f37;
+  --hot-soft: #dafbe1;
+  --pos: #1a7f37;
+  --purple: #8250df;
+  --link: #0969da;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.7 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 0 12px 80px; }
+a { color: var(--link); text-decoration: none; }
+a:active { opacity: .7; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* sticky 顶栏 + 胶囊 tab（与 radar 一致） */
+.top { position: sticky; top: 0; z-index: 9; background: rgba(246,248,250,.94);
+       backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+       padding: 12px 0 10px; margin-bottom: 16px; }
+.top-inner { max-width: 720px; margin: 0 auto; padding: 0 12px; }
+.top h1 { font-size: 17px; margin: 0 0 2px; }
+.meta { color: var(--ink-2); font-size: 12px; margin: 0 0 10px;
+        font-variant-numeric: tabular-nums; }
+.meta .fresh { color: var(--ink); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+.nav a { flex: 1 1 auto; min-width: 96px; text-align: center; padding: 7px 10px;
+         border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+         color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.nav a:hover { border-color: var(--ink-3); text-decoration: none; }
+.nav a.cur { background: var(--series); border-color: var(--series); color: #fff; }
+
+/* 模块分节 = 白卡 */
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+          padding: 4px 16px 16px; margin: 0 0 10px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+section > h2 { font-size: 15px; color: var(--hot); margin: 12px 0 2px; }
+section > .sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+         gap: 10px; margin: 0 0 10px; }
+a.card { display: block; background: var(--surface); border: 1px solid var(--line);
+         border-radius: 12px; padding: 11px 13px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+a.card:hover { border-color: var(--ink-3); text-decoration: none; }
+.card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.card .d { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+.card .preview { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.card .preview b { color: var(--ink); }
+.card .go { color: var(--link); font-size: 13px; margin-top: 8px; display: block; }
+
+/* Stat tiles —— 单个数字不该画成图 */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px;
+         background: var(--line); border: 1px solid var(--line); border-radius: 12px;
+         overflow: hidden; margin: 0 0 12px; box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+.tile { background: var(--surface); padding: 12px 14px; }
+.tile .k { color: var(--ink-2); font-size: 12px; }
+.tile .v { font-size: 24px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+
+/* 条形图 */
+.bar-row { display: grid; grid-template-columns: minmax(150px, 280px) 1fr 96px; gap: 14px;
+           align-items: center; padding: 5px 4px; border-radius: 6px; }
+.bar-row:hover { background: var(--line-soft); }
+.bar-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px;
+               color: var(--ink); }
+.bar-track { background: var(--line-soft); border-radius: 4px; height: 8px; }
+.bar { background: var(--series); height: 8px; border-radius: 0 4px 4px 0; min-width: 2px; display: block; }
+.bar.hot { background: var(--hot); }
+.delta { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+
+/* 每日发现：列图 */
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 116px; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+       align-items: stretch; min-width: 0; border-radius: 3px 3px 0 0; }
+.col:hover { background: var(--line-soft); }
+.col .v { background: var(--series); width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; }
+.axis { display: flex; justify-content: space-between; color: var(--ink-3);
+        font-size: 11px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.day { border-top: 1px solid var(--line-soft); padding: 10px 2px; }
+.day .dt { color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.day .repos { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.day .repos a { color: var(--ink-2); margin-right: 4px; }
+
+/* 表格（radar 式全边框、表头灰底） */
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left;
+         vertical-align: middle; }
+thead th { background: var(--bg); color: var(--ink-2); font-weight: 600; white-space: nowrap;
+           font-size: 12px; position: sticky; top: 0; }
+tbody tr.r:hover { background: var(--line-soft); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.pos { color: var(--pos); }
+.spark { display: block; }
+.pill { display: inline-block; border-radius: 6px; background: var(--line-soft);
+        padding: 1px 7px; font-size: 12px; font-weight: 700; color: var(--ink-2);
+        white-space: nowrap; }
+.pill.f { background: var(--series-soft); color: var(--link); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+       background: var(--hot); margin-right: 7px; vertical-align: 1px; }
+.one { color: var(--ink-2); font-size: 13px; }
+
+/* 可展开行：默认只留摘要列，详情收进点击展开的下一行 */
+tr.r { cursor: pointer; }
+tr.r:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+.car { display: inline-block; color: var(--ink-3); font-size: 11px;
+       transition: transform .15s ease; }
+tr.r.open .car { transform: rotate(90deg); color: var(--ink-2); }
+tr.detail > td { background: var(--bg); padding: 12px 14px; cursor: default; }
+.dl { display: grid; grid-template-columns: 88px 1fr; gap: 5px 18px; margin: 0; }
+.dl dt { color: var(--ink-3); font-size: 12.5px; }
+.dl dd { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.toggle-all { float: right; border: 1px solid var(--line); background: var(--surface);
+              color: var(--ink-2); border-radius: 20px; padding: 2px 12px;
+              font-size: 12px; cursor: pointer; font-family: inherit; }
+.toggle-all:hover { border-color: var(--ink-3); }
+
+table { table-layout: fixed; }
+th:nth-child(1), td:nth-child(1) { width: 32%; }
+th:nth-child(2), td:nth-child(2) { width: 96px; }
+th:nth-child(3), td:nth-child(3) { width: 104px; }
+th:nth-child(4), td:nth-child(4) { width: 84px; }
+th:nth-child(5), td:nth-child(5) { width: 88px; }
+th:nth-child(6), td:nth-child(6) { width: 128px; }
+th:nth-child(7), td:nth-child(7) { width: 30px; }
+td:nth-child(1) { overflow-wrap: anywhere; }
+.legend { display: flex; gap: 18px; align-items: center; color: var(--ink-3);
+          font-size: 12px; margin-top: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+            margin-right: 6px; vertical-align: -1px; }
+
+/* 日报正文（reports/*.html） */
+.report h1 { font-size: 20px; margin: 8px 0 8px; }
+.report h2 { font-size: 15px; color: var(--hot); margin: 18px 0 6px; }
+.report p { color: #4b5563; font-size: 14.5px; margin: 6px 0; }
+.report ul { margin: 6px 0 14px; padding-left: 22px; }
+.report li { margin: 3px 0; color: #4b5563; font-size: 14.5px; }
+.report table { table-layout: auto; font-size: 12.5px; display: block; overflow-x: auto; }
+.report code { background: var(--line-soft); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+.back { display: inline-block; margin: 6px 0 10px; font-size: 13px; }
+
+/* 每页顶部的一句话导读 */
+.lede { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 11px 13px; margin: 0 0 12px; color: #4b5563; font-size: 14px;
+        box-shadow: 0 1px 2px rgba(31,35,40,.04); }
+.lede b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-inner">
+  <h1>Agent Discovery</h1>
+  <p class="meta"><span class="fresh">数据更新于 2026-12-27 01:03 UTC</span> · 每晚 22:00 UTC 自动更新</p>
+  <nav class="nav">
+  <a href="index.html">主页</a>
+  <a href="velocity.html">日均涨速</a>
+  <a href="movers.html">累计涨幅</a>
+  <a href="daily.html">每日新发现</a>
+  <a href="repos.html">全部追踪</a>
+  </nav>
+</div></div>
+<main>
+
+<section><a class="back" href="../daily.html">← 每日新发现</a>
+<div class="report"><h1>Agent Discovery · 2026-12-27</h1>
+<p>Found <strong>33 new repos</strong> across 15 queries + HN + trending + census.</p>
+<p>Sorted by stars (no LLM scoring; set LLM_API_KEY to enable).</p>
+<h2>malhotradarya/chatdev  ·  ★417</h2>
+<ul>
+<li>Chatdev; multi-agent software development framework in Python; role-based agent teams, chat-chain workflows and task decomposition for building apps. Developers and AI researchers.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: multi-agent framework</code></li>
+<li><a href="https://github.com/malhotradarya/chatdev">https://github.com/malhotradarya/chatdev</a></li>
+</ul>
+<h2>margaretthompson1990/claude-code-skills  ·  ★413</h2>
+<ul>
+<li>For developers using Claude Code, Claude Code Skills is a skill pack that adds reusable slash-command workflows to the coding agent.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>github</code> · Query hit: <code>claude code skill created:&gt;2026-10-28</code></li>
+<li><a href="https://github.com/margaretthompson1990/claude-code-skills">https://github.com/margaretthompson1990/claude-code-skills</a></li>
+</ul>
+<h2>AlbertoJiang/semantic-kernel  ·  ★410</h2>
+<ul>
+<li>Microsoft&#x27;s Semantic Kernel is an open-source SDK for building AI agents and integrating large language models into applications, with plugin orchestration and memory support for Windows and cross-platform developers.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: agent orchestration</code></li>
+<li><a href="https://github.com/AlbertoJiang/semantic-kernel">https://github.com/AlbertoJiang/semantic-kernel</a></li>
+</ul>
+<h2>naled1d07/metagpt  ·  ★407</h2>
+<ul>
+<li>MetaGPT builds a multi-agent framework for software development teams, where role-based agents turn a one-line requirement into design docs and code, with a Windows workflow guide included.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: multi-agent framework</code></li>
+<li><a href="https://github.com/naled1d07/metagpt">https://github.com/naled1d07/metagpt</a></li>
+</ul>
+<ul>
+<li>repodebughub84/pydantic-ai · ★407 — 同类跟进 of <a href="https://github.com/pydantic/pydantic">pydantic/pydantic</a></li>
+</ul>
+<h2>Cli-red/autogen  ·  ★405</h2>
+<ul>
+<li>Autogen is a code generation tool for multi-agent LLM workflows on Windows. Supports agent conversation frameworks, customizable workflow graphs, and automated code execution.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: multi-agent framework</code></li>
+<li><a href="https://github.com/Cli-red/autogen">https://github.com/Cli-red/autogen</a></li>
+</ul>
+<h2>brooks-fedor61/letta-memgpt  ·  ★404</h2>
+<ul>
+<li>Letta MemGPT is an open-source agent framework for building stateful LLM agents with persistent memory. Supports tiered memory management, self-editing memory blocks and tool calling, with local deployment on Windows.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: llm agent framework</code></li>
+<li><a href="https://github.com/brooks-fedor61/letta-memgpt">https://github.com/brooks-fedor61/letta-memgpt</a></li>
+</ul>
+<ul>
+<li>free-short74/claude-agent-sdk · ★403 — 同类跟进 of <a href="https://github.com/PaddlePaddle/ERNIE-SDK">PaddlePaddle/ERNIE-SDK</a></li>
+</ul>
+<h2>Andrea-ellis1991/llamaindex  ·  ★403</h2>
+<ul>
+<li>Llamaindex; data framework for LLM applications; document indexing, retrieval pipelines and query engines, agent workflows. Developers building RAG systems.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: llm agent framework</code></li>
+<li><a href="https://github.com/Andrea-ellis1991/llamaindex">https://github.com/Andrea-ellis1991/llamaindex</a></li>
+</ul>
+<h2>Johngoel2000/ragas  ·  ★403</h2>
+<ul>
+<li>Ragas is an evaluation framework for LLM applications that scores retrieval and generation quality against test datasets.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: llm agent framework</code></li>
+<li><a href="https://github.com/Johngoel2000/ragas">https://github.com/Johngoel2000/ragas</a></li>
+</ul>
+<h2>dongsheikh27/google-adk  ·  ★400</h2>
+<ul>
+<li>Google Adk is Google&#x27;s open agent development kit for building AI agents across Windows and cloud runtimes, with tool calling and multi-agent orchestration built in.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: agent orchestration</code></li>
+<li><a href="https://github.com/dongsheikh27/google-adk">https://github.com/dongsheikh27/google-adk</a></li>
+</ul>
+<h2>Motionsites-AI/walk-in-skill  ·  ★305</h2>
+<ul>
+<li>Walk-In Skill: make your AI agent build websites people walk into. A free skill for Claude Code, Codex and Cursor, plus seven open-source walk-in sites with their build prompts. By MotionSites.</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>github</code> · Query hit: <code>claude code skill created:&gt;2026-10-28</code></li>
+<li><a href="https://github.com/Motionsites-AI/walk-in-skill">https://github.com/Motionsites-AI/walk-in-skill</a></li>
+</ul>
+<ul>
+<li>Motionsites-AI/cinematic-scroll · ★289 — 同类跟进 of <a href="https://github.com/Moh4696/cinematic-skill">Moh4696/cinematic-skill</a></li>
+</ul>
+<h2>hungphamwp/bo-anh-dien-anh-ai  ·  ★193</h2>
+<ul>
+<li>Skill Claude Code: từ 1 tấm ảnh làm 5 bộ ảnh chân dung điện ảnh giữ nguyên khuôn mặt (40 cảnh, chạy qua Muse hoặc lấy prompt)</li>
+<li>Updated: 2026-12-27</li>
+<li>Source: <code>census</code> · Query hit: <code>census: claude code skill</code></li>
+<li><a href="https://github.com/hungphamwp/bo-anh-dien-anh-ai">https://github.com/hungphamwp/bo-anh-dien-anh-ai</a></li>
+</ul>
+<ul>
+<li>Serion89/gamedev · ★143 — 同类跟进 of <a href="https://github.com/ndragun92/gamedev-craft">ndragun92/gamedev-craft</a></li>
+</ul>
+<ul>
+<li>CaoGongce02/insight-research-skills · ★137 — 同类跟进 of <a href="https://github.com/Imbad0202/academic-research-skills-codex">Imbad0202/academic-research-skills-codex</a></li>
+</ul>
+<ul>
+<li>youpi0214/local-llm-lab · ★103 — 同类跟进 of <a href="https://github.com/shareAI-lab/lab-skills">shareAI-lab/lab-skills</a></li>
+</ul>
+<h2>gouzikit/claude-defender  ·  ★92</h2>
+<ul>
+<li>Claude / Claude Code multi-account anti-ban &amp; isolation Agent Skill + zero-dep CLI (Fail-Closed gate, static ISP ports, Clash DNS/IPv6 shield, Docker/VM/VPS installers &amp; HTML audit dashboard). Claude多账号防封隔离工具</li>
+<li>Updated: 2026-12-26</li>
+<li>Source: <code>census</code> · Query hit: <code>census: claude code skill</code></li>
+<li><a href="https://github.com/gouzikit/claude-defender">https://github.com/gouzikit/claude-defender</a></li>
+</ul>
+<h2>seeconever/motion-studio  ·  ★82</h2>
+<ul>
+<li>18 viral Opus 5.6 clips, a free repo for each look and one Claude Code skill</li>
+<li>Updated: 2026-12-26</li>
+<li>Source: <code>census</code> · Query hit: <code>census: claude code skill</code></li>
+<li><a href="https://github.com/seeconever/motion-studio">https://github.com/seeconever/motion-studio</a></li>
+</ul>
+<h2>aimrdy/pixel-worlds  ·  ★74</h2>
+<ul>
+<li>A Claude Code skill that builds small floating 3D worlds: cel-shaded or pixel art, WebGPU + Three.js</li>
+<li>Updated: 2026-12-26</li>
+<li>Source: <code>census</code> · Query hit: <code>census: claude code skill</code></li>
+<li><a href="https://github.com/aimrdy/pixel-worlds">https://github.com/aimrdy/pixel-worlds</a></li>
+</ul>
+<h2>Shouzhuo03/Shouzhuo-Cursor-Skill  ·  ★62</h2>
+<ul>
+<li>适用于 Codex、Claude Code、Antigravity 等 Agent 的鼠标动效 Skill，既能优化已有动画，也能为新动画添加灵动的鼠标。</li>
+<li>Updated: 2026-12-26</li>
+<li>Source: <code>census</code> · Query hit: <code>census: claude code skill</code></li>
+<li><a href="https://github.com/Shouzhuo03/Shouzhuo-Cursor-Skill">https://github.com/Shouzhuo03/Shouzhuo-Cursor-Skill</a></li>
+</ul>
+<h2>域外雷达（不限领域的新建热门，未分析）</h2>
+<ul>
+<li><a href="https://github.com/fursonek/smooth">fursonek/smooth</a> · ★6288 — A bar, home panel, Start and window switcher for Windows 11, written in Rust</li>
+<li><a href="https://github.com/anomalyco/bloodshot">anomalyco/bloodshot</a> · ★2955 — A code-first film studio written in Blood</li>
+<li><a href="https://github.com/context-dot-dev/blood-browser">context-dot-dev/blood-browser</a> · ★2103 — A headless browser written from scratch in Blood: HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium and MCP in one file</li>
+<li><a href="https://github.com/arezoumarita2-spec/ai-image-video-generators-no-filter">arezoumarita2-spec/ai-image-video-generators-no-filter</a> · ★2099 — Compare AI image and video generators by quality, consistency and cost per result. Explore the tools and read full reviews at https://aicompanionexplorer.com</li>
+<li><a href="https://github.com/pingdotgg/t3os">pingdotgg/t3os</a> · ★1338 — An OS for your agents. Pretty sloppy. Early alpha. Be careful.</li>
+</ul>
+<h2>GitHub Trending（日榜/周榜出圈项目，未分析）</h2>
+<ul>
+<li><a href="https://github.com/opendatalab/MinerU">opendatalab/MinerU</a> · ★86,328 — Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.</li>
+<li><a href="https://github.com/google/or-tools">google/or-tools</a> · ★15,321 — Google&#x27;s Operations Research tools:</li>
+<li><a href="https://github.com/anthropics/claude-code-action">anthropics/claude-code-action</a> · ★11,021 — </li>
+<li><a href="https://github.com/agegr/pi-web">agegr/pi-web</a> · ★9,304 — Web UI for the pi coding agent</li>
+<li><a href="https://github.com/sergebulaev/linkedin-skills">sergebulaev/linkedin-skills</a> · ★7,284 — Claude skills for LinkedIn. 12 Claude Code and Codex skills that write human-sounding LinkedIn posts, craft comments that get noticed, analyze your feed, and build a publishing cadence, all from your terminal. Content engineering by Creative Content Crafts. MIT.</li>
+<li><a href="https://github.com/future-agi/future-agi">future-agi/future-agi</a> · ★6,484 — Open-source, end-to-end platform for evaluating, observing, and improving LLM and AI agent applications. Tracing · Evals · Simulations · Datasets · Gateway · Guardrails. Self-hostable. Apache 2.0.</li>
+<li><a href="https://github.com/RxinnotRstar/Rxinns-video-museum">RxinnotRstar/Rxinns-video-museum</a> · ★6,326 — 收录某些奇怪的视频。</li>
+</ul>
+<h2>Trending since first seen</h2>
+<table><thead><tr><th>Repo</th><th>First seen</th><th>Stars then → now</th><th>Δ</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/morluto/rea">morluto/rea</a></td><td>2026-10-21</td><td>354479 → 511752</td><td>+157273</td></tr>
+<tr><td><a href="https://github.com/stablyai/orca">stablyai/orca</a></td><td>2026-10-21</td><td>100683 → 215269</td><td>+114586</td></tr>
+<tr><td><a href="https://github.com/storytold/photocraft">storytold/photocraft</a></td><td>2026-10-05</td><td>733 → 86156</td><td>+85423</td></tr>
+<tr><td><a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a></td><td>2026-10-25</td><td>30115 → 113353</td><td>+83238</td></tr>
+<tr><td><a href="https://github.com/ccch1mneyyy/dsh-Go">ccch1mneyyy/dsh-Go</a></td><td>2026-10-31</td><td>2504 → 79964</td><td>+77460</td></tr>
+<tr><td><a href="https://github.com/Niko1221/Strata">Niko1221/Strata</a></td><td>2026-09-29</td><td>1086 → 69775</td><td>+68689</td></tr>
+<tr><td><a href="https://github.com/Gathin23/tv-vibehack">Gathin23/tv-vibehack</a></td><td>2026-10-18</td><td>1882 → 66879</td><td>+64997</td></tr>
+<tr><td><a href="https://github.com/ayghri/i-have-adhd">ayghri/i-have-adhd</a></td><td>2026-07-19</td><td>3084 → 67872</td><td>+64788</td></tr>
+<tr><td><a href="https://github.com/Gathin23/cleanyourtv">Gathin23/cleanyourtv</a></td><td>2026-10-20</td><td>5244 → 66879</td><td>+61635</td></tr>
+<tr><td><a href="https://github.com/mattpocock/skills">mattpocock/skills</a></td><td>2026-10-22</td><td>300187 → 358068</td><td>+57881</td></tr>
+</tbody></table></div></section>
+
+</main>
+</body>
+</html>
